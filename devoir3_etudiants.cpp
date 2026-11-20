@@ -16,24 +16,11 @@
 #include <fstream>
 #include <string>
 
-#define PAGE_t 256 //Taille d'une page (256 bytes)
+#define PAGE_t 256 //Taille d'une page (256 octets)
+#define NB_FRAMES 256 //Nombre de frames en mémoire physique
 
 ////////////////////////////////////////////////////////////////
-//Cette fonction retourne la valeur du byte signé
-//Créé par:
-//Date:
-//Modifié par:
-//Description:
-////////////////////////////////////////////////////////////////
-int fct_SignedByte(int page, int offset)
-{
-    // Fonction temporaire non utilisée.
-    // Les octets signés sont lus directement dans la mémoire physique.
-    return 0;
-}
-
-////////////////////////////////////////////////////////////////
-//Cette fonction créé un masque afin de lire les bits nécessaires.
+//Cette fonction crée un masque afin de lire les bits nécessaires.
 //NE PAS MODIFIER ET UTILISER TEL QUEL DANS LE MAIN
 //Créé par: Sara Séguin
 //Modifié par:
@@ -56,7 +43,7 @@ unsigned createMask(unsigned a, unsigned b)
 int main()
 {
     //Initialisation et déclarations
-    std::vector<signed char> memPhysique(256 * PAGE_t, 0);
+    std::vector<signed char> memPhysique(NB_FRAMES * PAGE_t, 0);
     int adressePhysique[1000] = {0};
     int tablePage[256][2] = {0};
 
@@ -163,7 +150,7 @@ int main()
             //La page est absente : défaut de page
 
             //Vérifier si un frame est disponible
-            if (prochainFrame >= 256)
+            if (prochainFrame >= NB_FRAMES)
             {
                 std::cerr << "Erreur : mémoire physique pleine"
                           << std::endl;
@@ -261,11 +248,15 @@ int main()
 
         std::bitset<8> valeurBinaire(valeurOctet);
 
+        //Séparer les huit bits en deux groupes de quatre
+        std::string binaire = valeurBinaire.to_string();
+        binaire.insert(4, " ");
+
         //Écrire une ligne dans le fichier
         fichierSortie << "Virtuelle : " << adresseLogique[i]
                       << " Physique : " << adressePhysique[i]
                       << " Valeur dec : " << valeursSignees[i]
-                      << " Valeur bin : " << valeurBinaire
+                      << " Valeur bin : " << binaire
                       << std::endl;
     }
 
